@@ -1,33 +1,26 @@
 import axios from "axios";
 import type { Movie } from "../types/movie";
 
-const API_URL = "https://api.themoviedb.org/3/search/movie";
-interface TMDBResponse {
+const BASE_URL = 'https://api.themoviedb.org/3';
+
+export interface MoviesResponse {
   page: number;
   results: Movie[];
   total_pages: number;
   total_results: number;
 }
 
-export async function fetchMovies(query: string): Promise<Movie[]> {
-  const config = {
-    params: {
-      query,
-      include_adult: false,
-      language: "en-US",
-      page: 1,
-    },
-    headers: {
-      accept: "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_TMDB_TOKEN}`,
-    },
-  };
-
+export async function fetchMovies(query: string, page: number = 1): Promise<MoviesResponse> {
   try {
-    const response = await axios.get<TMDBResponse>(API_URL, config);
-    return response.data.results;
-  } catch (error) {
-    console.error(error);
-    return [];
+    const response = await axios.get<MoviesResponse>(`${BASE_URL}/search/movie`, {
+      params: { query, page },
+      headers: {
+        Authorization: `Bearer ${import.meta.env.VITE_TMDB_TOKEN}`,
+      },
+    });
+
+    return response.data;
+  } catch {
+    throw new Error('Failed to fetch movies');
   }
 }
